@@ -1,0 +1,230 @@
+.dinamica__mapa {
+  display: none;
+}
+
+.dinamica__introduccion {
+  padding-top: 6px;
+}
+
+.dinamica__rejilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2.5vw, 18px);
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.dinamica__cubo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: clamp(8px, 2vw, 16px);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: #858585;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dinamica__cubo:hover,
+.dinamica__cubo:focus-visible {
+  z-index: 1;
+  background: #a84d49;
+  transform: scale(1.05);
+}
+
+.dinamica__cubo[aria-pressed='true'],
+.dinamica__cubo[aria-pressed='true']:hover {
+  background: #e34b43;
+}
+
+.dinamica__cubo:focus-visible {
+  outline: 3px solid #252525;
+  outline-offset: 3px;
+}
+
+.dinamica__cubo-titulo {
+  display: block;
+  margin: 0 0 8px;
+  font-size: clamp(12px, 2vw, 16px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dinamica__cubo-texto {
+  display: block;
+  color: rgb(255 255 255 / 84%);
+  font-size: clamp(10px, 1.5vw, 13px);
+  line-height: 1.4;
+}
+
+.dinamica__finalizar-contenedor {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.dinamica__finalizar {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #e34b43;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dinamica__finalizar:hover {
+  background: #c83d36;
+  transform: translateY(-2px);
+}
+
+.dinamica__finalizar:focus-visible {
+  outline: 3px solid #252525;
+  outline-offset: 3px;
+}
+
+.dinamica-resultado__introduccion {
+  padding-top: 6px;
+}
+
+.dinamica-resultado__programa {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.page-content .dinamica-resultado__relleno {
+  margin-top: 20px;
+}
+
+.dinamica-resultado__programa .programas__tarjeta {
+  width: min(100%, 600px);
+}
+
+.dinamica-resultado__programa .programas__tarjeta-titulo {
+  margin-bottom: 20px;
+  font-size: clamp(48px, 8vw, 60px);
+  line-height: 1;
+}
+
+.dinamica-resultado__cierre {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e5e5;
+}
+
+@media (max-width: 600px) {
+  .dinamica__rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .dinamica__mapa {
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    right: 0;
+    display: block;
+    width: 50vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    isolation: isolate;
+    background: #101114;
+  }
+
+  .dinamica__mapa::before {
+    position: absolute;
+    z-index: 0;
+    inset: -40px;
+    background: url('/fondo_esquema.jpg') center / cover no-repeat;
+    content: '';
+    filter: blur(40px);
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+
+  .dinamica__conexiones,
+  .dinamica__nodos {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .dinamica__conexiones {
+    z-index: 1;
+  }
+
+  .dinamica__nodos {
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .dinamica__nodo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    gap: 7px;
+    width: clamp(160px, 16vw, 220px);
+    padding: 14px 16px;
+    box-sizing: border-box;
+    border: 1px solid rgb(255 255 255 / 62%);
+    border-radius: 12px;
+    color: #fff;
+    background: rgb(32 36 49 / 88%);
+    box-shadow: 0 8px 26px rgb(0 0 0 / 28%);
+    backdrop-filter: blur(6px);
+    cursor: grab;
+    opacity: 0;
+    pointer-events: auto;
+    touch-action: none;
+    transition: opacity 0.24s ease;
+    will-change: transform, opacity;
+  }
+
+  .dinamica__nodo--visible {
+    opacity: 1;
+  }
+
+  .dinamica__nodo--saliendo {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dinamica__nodo--arrastrando {
+    z-index: 2;
+    cursor: grabbing;
+  }
+
+  .dinamica__nodo-texto {
+    color: rgb(255 255 255 / 84%);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dinamica__cubo,
+  .dinamica__finalizar,
+  .dinamica__nodo {
+    transition: none;
+  }
+}

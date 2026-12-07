@@ -1,6 +1,12 @@
+// ==== Estilos y dependencias de las funciones de Dinámica ====
 import './style.css';
-import './navbar.css';
-import './responsive.css';
+import './Navbar/navbar.css';
+import './Footer/footer.css';
+import './Página_Inicio/section.css';
+import './Página_Quienes_somos/section.css';
+import './Página_Programas/section.css';
+import './Página_Leyes/section.css';
+import './A1 Dinamica_Preguntas-Respuestas/section.css';
 import {
   actualizarCubitoDinamica,
   conectarInteraccionMapa,
@@ -8,7 +14,12 @@ import {
   panelDinamicaHTML,
 } from './A1 Dinamica_Preguntas-Respuestas/dinamica.js';
 
-// Configuración: cada clave identifica una página y sus fragmentos HTML.
+// ==== Configuración de páginas y vistas ====
+// Para añadir una vista: crea su carpeta y HTML; crea e importa su section.css;
+// registra un id único aquí con carpeta y archivos en `secciones`; añade ese id
+// a `modificadoresContenido` si necesita una clase CSS propia y usa data-page
+// con el mismo id en sus enlaces o botones. `secciones` admite varios HTML.
+// `usaComponentesCompartidos` carga Navbar.html y Footer.html desde sus carpetas.
 const paginas = {
   inicio: {
     carpeta: 'Página_Inicio',
@@ -112,7 +123,8 @@ function obtenerClasesContenido(idPagina, pagina) {
   return clases.join(' ');
 }
 
-// Vite importa cada fragmento HTML como texto para insertarlo al navegar.
+// ==== Carga de fragmentos HTML y referencias a la aplicación ====
+// Vite importa los HTML como texto; los cargadores comprueban las rutas al usarlos.
 const fragmentosHtml = import.meta.glob('./**/*.html', {
   eager: true,
   query: '?raw',
@@ -133,6 +145,7 @@ let paginaActual = null;
 let transicionPaginaEnCurso = false;
 const navbarMovilMedia = window.matchMedia('(max-width: 700px)');
 
+// ==== Estado y controles compartidos de la interfaz ====
 // Conserva la posición de página mientras un diálogo o panel bloquea el scroll.
 function bloquearScrollFondo() {
   if (posicionAntesPanelAjustes !== null) {
@@ -196,6 +209,7 @@ function cerrarSelectorIdioma(header) {
   capaIdioma?.setAttribute('aria-hidden', 'true');
 }
 
+// ==== Renderizado y navegación entre páginas ====
 // Resuelve fragmentos locales o compartidos y notifica explícitamente si faltan.
 function cargarFragmento(carpeta, archivo) {
   const ruta = `./${carpeta}/${archivo}`;
@@ -208,12 +222,12 @@ function cargarFragmento(carpeta, archivo) {
   return html;
 }
 
-function cargarFragmentoRaiz(archivo) {
-  const ruta = `./${archivo}`;
+function cargarComponenteCompartido(carpeta, archivo) {
+  const ruta = `./${carpeta}/${archivo}`;
   const html = fragmentosHtml[ruta];
 
   if (typeof html !== 'string') {
-    throw new Error(`No se encontró el fragmento compartido ${ruta}.`);
+    throw new Error(`No se encontró el componente compartido ${ruta}.`);
   }
 
   return html;
@@ -227,7 +241,7 @@ function mostrarPagina(idPagina) {
   }
 
   const navbar = pagina.usaComponentesCompartidos
-    ? cargarFragmentoRaiz('Navbar.html')
+    ? cargarComponenteCompartido('Navbar', 'Navbar.html')
     : cargarFragmento(pagina.carpeta, pagina.navbar);
   const secciones = pagina.secciones
     .map((archivo) => cargarFragmento(pagina.carpeta, archivo))
@@ -235,7 +249,7 @@ function mostrarPagina(idPagina) {
   const footer = pagina.mostrarFooter === false
     ? ''
     : pagina.usaComponentesCompartidos
-      ? cargarFragmentoRaiz('Footer.html')
+    ? cargarComponenteCompartido('Footer', 'Footer.html')
       : cargarFragmento(pagina.carpeta, pagina.footer);
   desbloquearScrollFondo();
   app.classList.toggle('app--dinamica', idPagina === 'dinamica');
@@ -286,7 +300,7 @@ function actualizarContenidoCompartido(idPagina) {
     footerActual?.remove();
   } else if (!footerActual) {
     const footer = document.createElement('footer');
-    footer.innerHTML = cargarFragmentoRaiz('Footer.html');
+    footer.innerHTML = cargarComponenteCompartido('Footer', 'Footer.html');
     contenido.after(footer);
   }
   contenido.className = obtenerClasesContenido(idPagina, pagina);
@@ -353,6 +367,7 @@ async function cambiarPagina(idPagina, { desplazarAlInicio = true } = {}) {
   }
 }
 
+// ==== Acciones específicas de páginas y componentes ====
 // Vuelve al inicio y desplaza la vista hasta la sección del manifiesto.
 async function irAlManifiesto() {
   if (paginaActual !== 'inicio') {
@@ -425,7 +440,8 @@ function insertarProgramaAleatorio() {
   contenedor.append(componentePrograma);
 }
 
-// Delegated clicks keep working when page fragments replace the current DOM.
+// ==== Interacciones por clic ====
+// Un único listener delegado sigue funcionando cuando se reemplaza el HTML de la vista.
 app.addEventListener('click', (evento) => {
   if (!(evento.target instanceof Element)) {
     return;
@@ -446,6 +462,7 @@ app.addEventListener('click', (evento) => {
     return;
   }
 
+  // Abre el manifiesto desde cualquier vista.
   const enlaceManifiesto = evento.target.closest('[data-accion="ir-al-manifiesto"]');
 
   if (enlaceManifiesto) {
@@ -454,6 +471,7 @@ app.addEventListener('click', (evento) => {
     return;
   }
 
+  // Abre y cierra las fichas de programas electorales.
   const tarjetaPrograma = evento.target.closest('.programas__slot');
 
   if (tarjetaPrograma) {
@@ -521,6 +539,7 @@ app.addEventListener('click', (evento) => {
     return;
   }
 
+  // Despliega los enlaces legales del footer.
   const botonLegales = evento.target.closest('.footer-informacion__legales-toggle');
 
   if (botonLegales) {
@@ -543,6 +562,7 @@ app.addEventListener('click', (evento) => {
     return;
   }
 
+  // Controla el selector de idioma y el panel de ajustes de la navbar.
   const cabeceraInformacion = evento.target.closest('.header-informacion');
   const capaIdioma = evento.target.closest('.navbar-informacion__idioma-capa');
   const capaAjustes = evento.target.closest('.navbar-informacion__ajustes-capa');
@@ -663,6 +683,7 @@ app.addEventListener('click', (evento) => {
     return;
   }
 
+  // Los controles data-page activan la navegación configurada en `paginas`.
   const boton = evento.target.closest('[data-page]');
 
   if (boton?.dataset.page) {
@@ -671,7 +692,7 @@ app.addEventListener('click', (evento) => {
   }
 });
 
-// Escape closes the active menu or language picker.
+// ==== Accesos de teclado para componentes compartidos ====
 window.addEventListener('keydown', (evento) => {
   if (evento.key !== 'Escape') {
     return;
@@ -689,7 +710,8 @@ let ultimaPosicionScroll = window.scrollY;
 let direccionScroll = 0;
 let recorridoScroll = 0;
 
-// Detects the bottom edge so navbar changes do not leave the footer out of view.
+// ==== Comportamiento de scroll y navbar ====
+// Detecta el final del documento para que la navbar no oculte el footer al cambiar.
 function estaAlFinalDelDocumento() {
   const limiteInferior = Math.max(
     0,
@@ -760,7 +782,7 @@ function actualizarProgresoScroll() {
   marca.style.setProperty('--progreso-scroll', String(progreso));
 }
 
-// Hides navigation on scroll down and restores it when returning toward the top.
+// Oculta o compacta la navegación según la dirección del scroll.
 window.addEventListener(
   'scroll',
   () => {
@@ -839,7 +861,8 @@ window.addEventListener(
   { passive: true },
 );
 
-// Resets compact navigation styles when switching between mobile and desktop widths.
+// ==== Ajustes responsive y arranque inicial ====
+// Restablece la navbar al cambiar entre móvil y escritorio.
 window.addEventListener('resize', () => {
   actualizarProgresoScroll();
   const header = app.querySelector('.header-informacion');
@@ -856,6 +879,7 @@ window.addEventListener('resize', () => {
   iniciarAnimacionCubos(app);
 });
 
+// Muestra la portada y calcula el estado inicial del fondo y el scroll.
 mostrarPagina('inicio');
 paginaActual = 'inicio';
 actualizarProgresoScroll();
